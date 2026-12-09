@@ -1,127 +1,43 @@
-gsap.registerPlugin(ScrollTrigger);
+// ============================================================
+// ADD YOUR VIDEOS HERE (this is the only part you need to edit)
+//
+// id:    the YouTube video ID, the part after v= in the link
+//        (https://www.youtube.com/watch?v=ABC123xyz  ->  ABC123xyz)
+//        For a Short: https://www.youtube.com/shorts/ABC123xyz -> ABC123xyz
+// type:  "short" for vertical (Reels/Shorts), "wide" for normal videos
+// title / note: what viewers read under the video
+//
+// Leave "PASTE_VIDEO_ID_HERE" in any slot you haven't filled yet.
+// ============================================================
+const VIDEOS = [
+  { id: "ZsGd6ubFqGE", type: "short", title: "Short 1", note: "Edited in DaVinci Resolve." },
+  { id: "nUm25jXBuXo", type: "short", title: "Short 2", note: "Edited in DaVinci Resolve." },
+  { id: "V6fi9xOT9eY", type: "short", title: "Short 3", note: "Edited in DaVinci Resolve." },
+  { id: "y2qmI5MoAYs", type: "short", title: "Short 4", note: "Edited in DaVinci Resolve." },
+  { id: "LtFQQv-Jm1g", type: "short", title: "Short 5", note: "Edited in DaVinci Resolve." },
+  { id: "EI5Z9bKtC8U", type: "short", title: "Short 6", note: "Edited in DaVinci Resolve." }
+];
 
-const cursor = document.querySelector('.cursor-glow');
-
-let mouseX = window.innerWidth / 2;
-let mouseY = window.innerHeight / 2;
-
-let currentX = mouseX;
-let currentY = mouseY;
-
-document.addEventListener('mousemove', (e) => {
-  mouseX = e.clientX;
-  mouseY = e.clientY;
-});
-
-function animateCursor() {
-  currentX += (mouseX - currentX) * 0.08;
-  currentY += (mouseY - currentY) * 0.08;
-
-  cursor.style.left = currentX + 'px';
-  cursor.style.top = currentY + 'px';
-
-  requestAnimationFrame(animateCursor);
+function frameHTML(v) {
+  const ready = v.id && v.id !== "PASTE_VIDEO_ID_HERE";
+  const inner = ready
+    ? '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(v.id) +
+      '" title="' + v.title.replace(/"/g, "&quot;") + '" loading="lazy" allowfullscreen ' +
+      'allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"></iframe>'
+    : '<div class="empty">Video coming soon</div>';
+  return '<div class="frame ' + v.type + '">' + inner + '</div>';
 }
 
-animateCursor();
-
-gsap.from('.navbar', {
-  y: -80,
-  opacity: 0,
-  duration: 1.2,
-  ease: 'power3.out'
+const grid = document.getElementById("videoGrid");
+VIDEOS.forEach(function (v) {
+  const card = document.createElement("article");
+  card.className = "card";
+  card.innerHTML = frameHTML(v) + "<h3></h3><p></p>";
+  card.querySelector("h3").textContent = v.title;
+  card.querySelector("p").textContent = v.note;
+  grid.appendChild(card);
 });
 
-gsap.from('.hero-tag', {
-  opacity: 0,
-  y: 40,
-  filter: 'blur(10px)',
-  duration: 1,
-  delay: 0.3
-});
-
-gsap.from('.hero-title', {
-  opacity: 0,
-  y: 80,
-  filter: 'blur(18px)',
-  duration: 1.4,
-  delay: 0.5,
-  ease: 'power3.out'
-});
-
-gsap.from('.hero-description', {
-  opacity: 0,
-  y: 40,
-  filter: 'blur(10px)',
-  duration: 1,
-  delay: 0.9
-});
-
-document.querySelectorAll('.section-header, .service-card, .compare-card, .metric-card, .process-step, .contact-btn')
-.forEach((el) => {
-
-  gsap.from(el, {
-    scrollTrigger: {
-      trigger: el,
-      start: 'top 85%',
-    },
-
-    opacity: 0,
-    y: 60,
-    duration: 1,
-    ease: 'power3.out'
-  });
-
-});
-
-gsap.to('.glow-1', {
-  x: 100,
-  y: 60,
-  duration: 8,
-  repeat: -1,
-  yoyo: true,
-  ease: 'sine.inOut'
-});
-
-gsap.to('.glow-2', {
-  x: -80,
-  y: -40,
-  duration: 10,
-  repeat: -1,
-  yoyo: true,
-  ease: 'sine.inOut'
-});
-
-document.querySelectorAll('.service-card').forEach((card) => {
-
-  card.addEventListener('mousemove', (e) => {
-
-    const rect = card.getBoundingClientRect();
-
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-
-    card.style.background = `
-      radial-gradient(circle at ${x}px ${y}px,
-      rgba(255,44,44,0.12),
-      #0d0d0d 45%)
-    `;
-
-  });
-
-  card.addEventListener('mouseleave', () => {
-    card.style.background = '#0d0d0d';
-  });
-
-});
-
-gsap.to('.hero-content', {
-  y: -40,
-  ease: 'none',
-  scrollTrigger: {
-    trigger: '.hero',
-    start: 'top top',
-    end: 'bottom top',
-    scrub: true
-  }
-});
+// Featured video at the top of the page = first video in the list
+const hero = document.getElementById("heroVideo");
+if (VIDEOS.length) { hero.innerHTML = frameHTML(VIDEOS[0]); }
